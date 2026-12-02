@@ -1,7 +1,7 @@
 import { Trainer } from '@domain/entities/trainer';
 
 export interface ITrainerRepository {
-  create(trainer: Trainer): Promise<void>;
+  create(trainer: Trainer): Promise<Trainer>;
   update(trainer: Trainer): Promise<void>;
   delete(email: string): Promise<void>;
   findByEmail(email: string): Promise<Trainer | null>;

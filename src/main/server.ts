@@ -1,6 +1,6 @@
 import express from 'express';
 import { setupSwagger } from '@main/config/swagger';
-import { pokemonRoutes } from '@infrastructure/http/routes/pokemon.routes';
+import { routes } from '@infrastructure/http/routes';
 import { errorHandler } from '@infrastructure/http/middlewares/errorHandler';
 
 const app = express();
@@ -10,7 +10,7 @@ app.use(express.json());
 // 1. Documentação Swagger
 setupSwagger(app);
 
-app.use('/api/v1', pokemonRoutes);
+app.use('/api/v1', routes);
 
 // 3. Middleware Global de Erros (OBRIGATORIAMENTE NO FINAL)
 app.use(errorHandler);

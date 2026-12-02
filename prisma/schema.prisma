@@ -46,6 +46,11 @@ enum Rarity{
   @@map("pokemonrarity")
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model Pokemon {
   id        Int   @id
   name      String
@@ -70,6 +75,9 @@ model Trainer {
   email     String   @unique
   city      String
   createdAt DateTime @default(now()) @map("created_at")
+  password  String
+  role      Role     @default(USER)
+  updatedAt DateTime? @updatedAt
 
   pokemons Pokemon[]
   captures Capture[]
