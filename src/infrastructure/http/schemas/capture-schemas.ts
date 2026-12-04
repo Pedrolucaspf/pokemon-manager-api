@@ -1,9 +1,5 @@
 import { z } from 'zod';
 
-export const createCaptureParamsSchema = z.object({
-  trainerId: z.string().uuid({ error: 'Formato UUID inválido' }),
-});
-
 export const createCaptureBodySchema = z.object({
   pokemonName: z
     .string({ error: 'O nome é obrigatório' })
@@ -15,7 +11,11 @@ export const listCapturesSchema = z.object({
   search: z.string().uuid({ error: 'Formato UUID inválido' }).optional(),
 });
 
+export const releasePokemonParamsSchema = z.object({
+  id: z.string().uuid({ error: 'Formato UUID inválido' }),
+});
+
 // Inferência automática de tipos TypeScript a partir dos schemas Zod
-export type CreateCaptureParamsDTO = z.infer<typeof createCaptureParamsSchema>;
 export type CreateCaptureBodyDTO = z.infer<typeof createCaptureBodySchema>;
 export type listCaptureParams = z.infer<typeof listCapturesSchema>;
+export type releasePokemonParams = z.infer<typeof releasePokemonParamsSchema>;
