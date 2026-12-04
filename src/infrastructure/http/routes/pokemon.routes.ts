@@ -8,7 +8,6 @@ import {
   listPokemonsSchema,
 } from '../schemas/pokemon-schemas';
 import { makePokemonController } from '@main/factories/makePokemonController.factory';
-import { authenticatedHandler } from '../middlewares/authenticatedHandler';
 
 const pokemonRoutes = Router();
 const pokemonController = makePokemonController();
@@ -61,7 +60,6 @@ pokemonRoutes.get(
 
 pokemonRoutes.get(
   '/pokedex',
-  authenticatedHandler,
   validateRequest({ query: listPokemonsSchema }),
   (req, res) => {
     /*

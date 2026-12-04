@@ -81,6 +81,7 @@ model Trainer {
 
   pokemons Pokemon[]
   captures Capture[]
+  refreshToken RefreshToken?
   @@map("trainers")
 }
 
@@ -96,4 +97,15 @@ model Capture {
   trainer Trainer? @relation(fields: [trainerId], references: [id], onDelete: Cascade)
 
   @@map("capture")
+}
+
+model RefreshToken {
+  id               String  @id @default(uuid()) @db.Uuid
+  token            String  @unique
+  trainerId        String  @db.Uuid @unique
+  expiresIn        DateTime
+
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@map("refreshToken")
 }

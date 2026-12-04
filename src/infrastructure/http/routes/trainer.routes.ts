@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { makeTrainerController } from '@main/factories/makeTrainerController.factory';
 import { makeCaptureController } from '@main/factories/makeCaptureController.factory';
 import { validateRequest } from '../middlewares/validate-request';
-import { authenticatedHandler } from '../middlewares/authenticatedHandler';
+import { ensureAuthenticated } from '../middlewares/authenticatedHandler';
 import { roleHandler } from '../middlewares/roleHandler';
 import {
   createTrainerSchema,
@@ -16,9 +16,9 @@ import {
 } from '../schemas/trainer-schemas';
 
 import {
-  createCaptureParamsSchema,
   createCaptureBodySchema,
   listCapturesSchema,
+  releasePokemonParamsSchema,
 } from '../schemas/capture-schemas';
 
 const trainerRoutes = Router();
@@ -166,7 +166,7 @@ trainerRoutes.put(
 
 trainerRoutes.patch(
   '/:id/role',
-  authenticatedHandler,
+  ensureAuthenticated,
   roleHandler(['ADMIN']),
   validateRequest({
     params: updateTrainerRoleParamsSchema,
@@ -177,6 +177,9 @@ trainerRoutes.patch(
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Atualiza treinador'
     #swagger.description = 'Endpoint para atualizar ROLE de treinador cadastrado.'
+    #swagger.security = [{
+        "bearerAuth": []
+      }]
     #swagger.parameters['parseAsync(req'] = { in: 'query', implicit: true, schema: { type: 'string' }, ignore: true }
     #swagger.requestBody = {
       required: true,
@@ -206,12 +209,17 @@ trainerRoutes.patch(
 
 trainerRoutes.delete(
   '/:email',
+  ensureAuthenticated,
+  roleHandler(['USER', 'ADMIN']),
   validateRequest({ params: getTrainerByEmailSchema }),
   (req, res, next) => {
     /*
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Deleta treinador'
     #swagger.description = 'Endpoint para deletar registro de treinador da base de dados.'
+    #swagger.security = [{
+        "bearerAuth": []
+      }]
     #swagger.parameters['parseAsync(req'] = { in: 'query', implicit: true, schema: { type: 'string' }, ignore: true }
     #swagger.responses[200] = {
       description: 'Treinador deletado com sucesso.',
@@ -232,12 +240,13 @@ trainerRoutes.delete(
 );
 
 trainerRoutes.post(
-  '/:trainerId/captures',
+  '/me/catch',
+  ensureAuthenticated,
+  roleHandler(['USER', 'ADMIN']),
   validateRequest({
-    params: createCaptureParamsSchema,
     body: createCaptureBodySchema,
   }),
-  (req, res) => {
+  (req, res, next) => {
     /*
     #swagger.tags = ['Captures']
     #swagger.summary = 'Registra uma nova captura'
@@ -249,6 +258,9 @@ trainerRoutes.post(
         }
       }
     }
+    #swagger.security = [{
+        "bearerAuth": []
+      }]
     #swagger.parameters['parseAsync(req'] = { in: 'query', implicit: true, schema: { type: 'string' }, ignore: true }
     #swagger.responses[201] = {
       description: 'Captura registrada com sucesso.',
@@ -273,7 +285,7 @@ trainerRoutes.post(
       }
     }
   */
-    return captureController.create(req, res);
+    return captureController.create(req, res, next);
   },
 );
 
@@ -314,15 +326,15 @@ trainerRoutes.post(
   validateRequest({ body: authenticateSchema }),
   (req, res, next) => {
     /*
-    #swagger.tags = ['Users']
-    #swagger.summary = 'Autentica um usuário'
+    #swagger.tags = ['Trainers']
+    #swagger.summary = 'Autentica um treinador'
     #swagger.description = 'Valida as credenciais (e-mail e senha) e retorna o perfil do usuário acompanhado do Token JWT para acesso a rotas protegidas.'
 
     #swagger.requestBody = {
       required: true,
       content: {
         'application/json': {
-          schema: { $ref: '#/components/schemas/AuthenticateUserDto' }
+          schema: { $ref: '#/components/schemas/AuthenticateTrainerDto' }
         }
       }
     }
@@ -358,6 +370,48 @@ trainerRoutes.post(
       }
     */
     return trainerController.authenticate(req, res, next);
+  },
+);
+
+trainerRoutes.delete(
+  '/me/team/:captureId',
+  ensureAuthenticated,
+  roleHandler(['USER', 'ADMIN']),
+  validateRequest({
+    params: releasePokemonParamsSchema,
+  }),
+  (req, res, next) => {
+    /*
+    #swagger.tags = ['Trainers']
+    #swagger.summary = 'Atualiza treinador'
+    #swagger.description = 'Endpoint para atualizar ROLE de treinador cadastrado.'
+    #swagger.security = [{
+        "bearerAuth": []
+      }]
+    #swagger.parameters['parseAsync(req'] = { in: 'query', implicit: true, schema: { type: 'string' }, ignore: true }
+    #swagger.requestBody = {
+      required: true,
+      content: {
+        'application/json': {
+          schema: { $ref: '#/components/schemas/CreateTrainerDto' }
+        }
+      }
+    }
+    #swagger.responses[200] = {
+      description: 'Treinador atualizado com sucesso.',
+      content: {
+        'application/json': {
+          schema: {
+            type: 'object',
+            properties: {
+              data: { $ref: '#/components/schemas/Trainer' }
+            }
+          }
+        }
+      }
+    }
+  */
+    return captureController.release(req, res, next);
   },
 );
 

@@ -1,25 +1,38 @@
-import { Request, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { ListCapturesUseCase } from '@application/useCases/listCaptures';
 import { CreateCaptureUseCase } from '@application/useCases/createCapture';
+import { ReleasePokemonUseCase } from '@application/useCases/releasePokemon';
+import { UnauthorizedError } from '@domain/errors/unauthorized-error';
 
 export class CaptureController {
   constructor(
     private listCapturesUseCase: ListCapturesUseCase,
     private createCaptureUseCase: CreateCaptureUseCase,
+    private releasePokemonUseCase: ReleasePokemonUseCase,
   ) {}
-  async create(req: Request, res: Response): Promise<Response> {
-    const { trainerId } = req.params;
-    const strTrainerId = String(trainerId);
-    const { pokemonName } = req.body;
-    const capture = await this.createCaptureUseCase.execute({
-      trainerId: strTrainerId,
-      pokemonName,
-    });
+  async create(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> {
+    try {
+      if (!req.user) {
+        throw new UnauthorizedError('Autenticação necessária');
+      }
 
-    return res.status(201).json({
-      message: 'Captura cadastrada com sucesso!',
-      data: capture,
-    });
+      const { pokemonName } = req.body;
+      const capture = await this.createCaptureUseCase.execute({
+        trainerId: req.user?.id,
+        pokemonName,
+      });
+
+      return res.status(201).json({
+        message: 'Captura cadastrada com sucesso!',
+        data: capture,
+      });
+    } catch (error) {
+      next(error);
+    }
   }
 
   async list(req: Request, res: Response): Promise<Response> {
@@ -42,5 +55,28 @@ export class CaptureController {
     }));
 
     return res.status(200).json({ data: formattedCaptures });
+  }
+
+  async release(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ): Promise<Response | void> {
+    try {
+      const { captureId } = req.params;
+
+      if (!req.user) {
+        throw new UnauthorizedError('Autenticação necessária');
+      }
+
+      const capture = await this.releasePokemonUseCase.execute(
+        String(captureId),
+        req.user.id,
+        req.user.role,
+      );
+      return res.status(200).json(capture);
+    } catch (error) {
+      next(error);
+    }
   }
 }

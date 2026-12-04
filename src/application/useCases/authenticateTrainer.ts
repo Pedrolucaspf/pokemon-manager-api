@@ -2,6 +2,7 @@ import { ITrainerRepository } from '@domain/repositories/trainer.repository';
 import { HashProvider } from '@domain/providers/hash.provider';
 import { UnauthorizedError } from '@domain/errors/unauthorized-error';
 import { sign } from 'jsonwebtoken';
+import { env } from '@infrastructure/config/env';
 
 interface AuthenticateRequest {
   email: string;
@@ -45,7 +46,7 @@ export class AuthenticateTrainerUseCase {
     }
 
     // Geração do JWT Token
-    const jwtSecret = process.env.JWT_SECRET || 'default_secret';
+    const jwtSecret = env.JWT_SECRET || 'default_secret';
     const token = sign({ role: trainer.role }, jwtSecret, {
       subject: trainer.id,
       expiresIn: '1d',

@@ -11,12 +11,13 @@ const doc = {
   host: 'localhost:3333',
   basePath: '/api/v1',
   schemes: ['http'],
-  securityDefinitions: {
-    bearerAuth: {
-      type: 'apiKey',
-      name: 'Authorization',
-      in: 'header',
-      description: 'Informe o Token JWT no formato: Bearer <seu_token>',
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
     },
   },
   consumes: ['application/json'],

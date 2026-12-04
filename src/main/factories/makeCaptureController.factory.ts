@@ -4,6 +4,7 @@ import { CaptureController } from '@infrastructure/http/controllers/capture.cont
 import { PrismaCaptureRepository } from '@infrastructure/database/prisma/prismaCapture.repository';
 import { PrismaTrainerRepository } from '@infrastructure/database/prisma/prismaTrainer.repository';
 import { PokeApiAxiosGateway } from '@infrastructure/gateways/pokeapi-axios-gateway';
+import { ReleasePokemonUseCase } from '@application/useCases/releasePokemon';
 
 // Repositório compartilhado (Singleton em memória durante o runtime)
 const captureRepository = new PrismaCaptureRepository();
@@ -17,6 +18,14 @@ export function makeCaptureController(): CaptureController {
     trainerRepository,
     pokeAxiosGateway,
   );
+  const releasePokemonUseCase = new ReleasePokemonUseCase(
+    captureRepository,
+    trainerRepository,
+  );
 
-  return new CaptureController(listCapturesUseCase, createCaptureUseCase);
+  return new CaptureController(
+    listCapturesUseCase,
+    createCaptureUseCase,
+    releasePokemonUseCase,
+  );
 }

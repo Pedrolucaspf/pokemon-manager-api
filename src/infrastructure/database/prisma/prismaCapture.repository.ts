@@ -34,6 +34,34 @@ export class PrismaCaptureRepository implements ICaptureRepository {
     );
   }
 
+  async findById(id: string): Promise<Capture | null> {
+    const row = await prisma.capture.findUnique({
+      where: { id: id },
+    });
+
+    if (!row) {
+      return null;
+    }
+
+    return new Capture({
+      id: row.id,
+      trainerId: row.trainerId,
+      pokemonName: row.pokemonName,
+      spriteUrl: row.spriteUrl,
+      base_experience: row.base_experience,
+      height: row.height,
+      weight: row.weight,
+    });
+  }
+
+  async delete(id: string): Promise<void> {
+    await prisma.capture.delete({
+      where: {
+        id: id,
+      },
+    });
+  }
+
   async listByTrainerId(trainerId: string): Promise<Capture[]> {
     const capturesRaw = await prisma.capture.findMany({
       where: { trainerId: trainerId },
