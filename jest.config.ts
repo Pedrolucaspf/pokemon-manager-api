@@ -42,6 +42,11 @@ const config: Config = {
       statements: 80,
     },
   },
+
+  forceExit: true,
+
+  // No ambiente de CI (GitHub Actions), roda 1 worker por vez para não conflitar o banco de testes
+  ...(process.env.CI ? { maxWorkers: 1 } : {}),
 };
 
 export default config;
