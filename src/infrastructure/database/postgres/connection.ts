@@ -1,7 +1,8 @@
 import { Pool } from 'pg';
+import { env } from '@infrastructure/config/env';
 
 export const postgresPool = new Pool({
-  connectionString: process.env.DATABASE_URL,
+  connectionString: env.DATABASE_URL,
 });
 
 // Teste inicial de comunicação com o banco de dados

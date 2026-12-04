@@ -1,19 +1,16 @@
 import { Request, Response, NextFunction } from 'express';
 import { verify } from 'jsonwebtoken';
 import { UnauthorizedError } from '@domain/errors/unauthorized-error';
+import { PrismaTokenRepository } from '@infrastructure/database/prisma/prisma-token.repository';
+import { env } from '@infrastructure/config/env';
 
-interface TokenPayload {
-  sub: string;
-  role: string;
-  iat: number;
-  exp: number;
-}
+const tokenRepository = new PrismaTokenRepository();
 
-export const authenticatedHandler = (
+export const ensureAuthenticated = async (
   req: Request,
   _res: Response,
   next: NextFunction,
-): void => {
+): Promise<void> => {
   const authHeader = req.headers.authorization;
 
   if (!authHeader) {
@@ -22,11 +19,17 @@ export const authenticatedHandler = (
 
   const [, token] = authHeader.split(' ');
 
-  try {
-    const jwtSecret = process.env.JWT_SECRET || 'default_secret';
-    const decoded = verify(token, jwtSecret) as TokenPayload;
+  // 1. Checagem de Revogação (Blacklist)
+  const isInvalidated = await tokenRepository.isTokenInvalidated(token);
+  if (isInvalidated) {
+    throw new UnauthorizedError('Sessão encerrada. Faça login novamente.');
+  }
 
-    // Anexa as informações do usuário autenticado no objeto Request do Express
+  // 2. Validação da Assinatura Criptográfica e Expiração
+  try {
+    const jwtSecret = env.JWT_SECRET || 'default_secret';
+    const decoded = verify(token, jwtSecret) as { sub: string; role: string };
+
     req.user = {
       id: decoded.sub,
       role: decoded.role,

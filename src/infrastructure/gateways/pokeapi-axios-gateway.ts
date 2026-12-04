@@ -5,6 +5,7 @@ import {
 } from '@domain/gateways/pokemon-external-gateway';
 import { ServiceUnavailableError } from '@domain/errors/service-unavailable-error';
 import { BadResponseError } from '@domain/errors/bad-response-error';
+import { env } from '@infrastructure/config/env';
 
 // DTO Privado: Reflete exatamente a resposta feia/nativa da API externa
 interface PokeApiRawResponse {
@@ -16,7 +17,7 @@ interface PokeApiRawResponse {
 }
 
 export class PokeApiAxiosGateway implements PokemonExternalGateway {
-  private readonly baseUrl = 'https://pokeapi.co/api/v2/pokemon';
+  private readonly baseUrl = env.POKEAPI_BASE_URL;
 
   async findByName(name: string): Promise<ExternalPokemonDetails | null> {
     try {
