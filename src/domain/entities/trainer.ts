@@ -25,10 +25,18 @@ export class Trainer {
       throw new BadRequestError('A senha é obrigatória.');
     }
 
+    props.createdAt = new Date();
+    props.updatedAt = new Date();
+
     this.props = {
       ...props,
       role: props.role ?? 'USER',
     };
+  }
+
+  updatePassword(password: string) {
+    this.props.password = password;
+    this.props.updatedAt = new Date();
   }
 
   get id() {
