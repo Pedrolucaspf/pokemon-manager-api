@@ -52,9 +52,7 @@ export class UpdatePokemonUseCase {
       !nickname &&
       !trainerId
     ) {
-      throw new BadRequestError(
-        'Atualização vazia, algum atributo precisa ser atualizado.',
-      );
+      throw new BadRequestError('Atualização vazia, algum atributo precisa ser atualizado.');
     } else {
       if (!name) {
         name = pokemon.name;

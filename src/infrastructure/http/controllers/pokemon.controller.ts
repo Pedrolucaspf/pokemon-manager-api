@@ -16,19 +16,8 @@ export class PokemonController {
     private searchPokeApiUseCase: SearchPokeApiUseCase,
   ) {}
   async create(req: Request, res: Response): Promise<Response> {
-    const {
-      id,
-      name,
-      type1,
-      type2,
-      rarity,
-      level,
-      attack,
-      defense,
-      hp,
-      nickname,
-      trainerId,
-    } = req.body;
+    const { id, name, type1, type2, rarity, level, attack, defense, hp, nickname, trainerId } =
+      req.body;
     const pokemon = await this.createPokemonUseCase.execute({
       id,
       name,
@@ -51,18 +40,8 @@ export class PokemonController {
 
   async update(req: Request, res: Response): Promise<Response> {
     const { id } = req.params;
-    const {
-      name,
-      type1,
-      type2,
-      rarity,
-      level,
-      attack,
-      defense,
-      hp,
-      nickname,
-      trainerId,
-    } = req.body;
+    const { name, type1, type2, rarity, level, attack, defense, hp, nickname, trainerId } =
+      req.body;
     const pokemon = await this.updatePokemonUseCase.execute(
       String(id),
       name,

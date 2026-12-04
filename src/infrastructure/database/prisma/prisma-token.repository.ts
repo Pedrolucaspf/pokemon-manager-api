@@ -1,7 +1,4 @@
-import {
-  TokenRepository,
-  RefreshTokenData,
-} from '@domain/repositories/token-repository';
+import { TokenRepository, RefreshTokenData } from '@domain/repositories/token-repository';
 import { prisma } from './client';
 
 export class PrismaTokenRepository implements TokenRepository {

@@ -17,6 +17,7 @@ const config: Config = {
 
   // 4. Mapeamento dos Path Aliases idêntico ao tsconfig.json
   moduleNameMapper: {
+    '^(\\.{1,2}/.*)\\.js$': '$1',
     '^@domain/(.*)$': '<rootDir>/src/domain/$1',
     '^@application/(.*)$': '<rootDir>/src/application/$1',
     '^@infrastructure/(.*)$': '<rootDir>/src/infrastructure/$1',
@@ -41,6 +42,11 @@ const config: Config = {
       statements: 80,
     },
   },
+
+  forceExit: true,
+
+  // No ambiente de CI (GitHub Actions), roda 1 worker por vez para não conflitar o banco de testes
+  ...(process.env.CI ? { maxWorkers: 1 } : {}),
 };
 
 export default config;

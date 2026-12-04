@@ -26,20 +26,14 @@ export class AuthenticateTrainerUseCase {
     private readonly hashProvider: HashProvider,
   ) {}
 
-  async execute({
-    email,
-    password,
-  }: AuthenticateRequest): Promise<AuthenticateResponse> {
+  async execute({ email, password }: AuthenticateRequest): Promise<AuthenticateResponse> {
     const trainer = await this.trainerRepository.findByEmail(email);
 
     if (!trainer) {
       throw new UnauthorizedError('Credenciais inválidas');
     }
 
-    const passwordMatched = await this.hashProvider.compareHash(
-      password,
-      trainer.password,
-    );
+    const passwordMatched = await this.hashProvider.compareHash(password, trainer.password);
 
     if (!passwordMatched) {
       throw new UnauthorizedError('Credenciais inválidas');

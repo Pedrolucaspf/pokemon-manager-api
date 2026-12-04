@@ -34,8 +34,7 @@ export class PokeApiAxiosGateway implements PokemonExternalGateway {
 
       // Camada Anti-Corrupção: Traduz os campos para a nomenclatura do nosso Domínio
       return {
-        spriteUrl:
-          response.data.sprites.other['official-artwork'].front_default ?? '',
+        spriteUrl: response.data.sprites.other['official-artwork'].front_default ?? '',
         base_experience: response.data.base_experience,
         height: response.data.height,
         weight: response.data.weight,
@@ -44,9 +43,7 @@ export class PokeApiAxiosGateway implements PokemonExternalGateway {
       // Intercepta erros sem quebrar a aplicação
       if (axios.isAxiosError(error)) {
         if (error.code === 'ECONNABORTED') {
-          throw new ServiceUnavailableError(
-            'A PokeApi externa demorou muito para responder',
-          );
+          throw new ServiceUnavailableError('A PokeApi externa demorou muito para responder');
         } else if (error.code === 'ERR_BAD_RESPONSE') {
           throw new BadResponseError('A PokeApi respondeu de forma inválida.');
         }

@@ -22,10 +22,7 @@ export function makePokemonController(): PokemonController {
     pokeAxiosGateway,
   );
   const getPokemonByIdUseCase = new GetPokemonByIdUseCase(pokemonRepository);
-  const updatePokemonUseCase = new UpdatePokemonUseCase(
-    pokemonRepository,
-    trainerRepository,
-  );
+  const updatePokemonUseCase = new UpdatePokemonUseCase(pokemonRepository, trainerRepository);
   const deletePokemonUseCase = new DeletePokemonUseCase(pokemonRepository);
   const searchPokeApiUseCase = new SearchPokeApiUseCase(pokeAxiosGateway);
 

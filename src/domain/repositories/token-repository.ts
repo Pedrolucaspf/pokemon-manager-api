@@ -7,11 +7,7 @@ export interface RefreshTokenData {
 
 export interface TokenRepository {
   // Operações de Refresh Token
-  createRefreshToken(
-    trainerId: string,
-    token: string,
-    expiresIn: Date,
-  ): Promise<RefreshTokenData>;
+  createRefreshToken(trainerId: string, token: string, expiresIn: Date): Promise<RefreshTokenData>;
   findRefreshToken(token: string): Promise<RefreshTokenData | null>;
   deleteRefreshTokenByTrainerId(trainerId: string): Promise<void>;
 

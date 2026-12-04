@@ -62,3 +62,7 @@ describe('Controle de Acesso Baseado em Papéis - RBAC (Integration)', () => {
     expect(Array.isArray(allowedRes.body.data)).toBe(true);
   });
 });
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});

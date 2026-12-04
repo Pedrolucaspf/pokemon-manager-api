@@ -1,8 +1,5 @@
 // tests/mocks/in-memory-token-repository.ts
-import {
-  TokenRepository,
-  RefreshTokenData,
-} from '@domain/repositories/token-repository';
+import { TokenRepository, RefreshTokenData } from '@domain/repositories/token-repository';
 import { randomUUID } from 'crypto';
 
 export class InMemoryTokenRepository implements TokenRepository {
@@ -32,9 +29,7 @@ export class InMemoryTokenRepository implements TokenRepository {
   }
 
   async deleteRefreshTokenByTrainerId(userId: string): Promise<void> {
-    this.refreshTokens = this.refreshTokens.filter(
-      (item) => item.trainerId !== userId,
-    );
+    this.refreshTokens = this.refreshTokens.filter((item) => item.trainerId !== userId);
   }
 
   async invalidateToken(token: string, _ttlInSeconds: number): Promise<void> {

@@ -100,11 +100,8 @@ trainerRoutes.get(
   },
 );
 
-trainerRoutes.post(
-  '/',
-  validateRequest({ body: createTrainerSchema }),
-  (req, res, next) => {
-    /*
+trainerRoutes.post('/', validateRequest({ body: createTrainerSchema }), (req, res, next) => {
+  /*
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Registra um novo treinador'
     #swagger.requestBody = {
@@ -139,9 +136,8 @@ trainerRoutes.post(
       }
     }
   */
-    return trainerController.create(req, res, next);
-  },
-);
+  return trainerController.create(req, res, next);
+});
 
 trainerRoutes.put(
   '/:email',

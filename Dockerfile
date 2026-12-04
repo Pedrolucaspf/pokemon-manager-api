@@ -1,9 +1,18 @@
+# ESTÁGIO 1: Dependências de Produção (deps)
+FROM node:26-alpine AS deps
+WORKDIR /usr/src/app
+RUN apk add --no-cache openssl
+COPY package.json package-lock.json ./
+RUN npm ci --omit=dev
+
 # ==========================================
-# Estágio 1: Build (Compilação do TypeScript)
+# Estágio 2: Build (Compilação do TypeScript)
 # ==========================================
 FROM node:26-alpine AS builder
 
 WORKDIR /usr/src/app
+
+RUN apk add --no-cache openssl
 
 # Copia os arquivos de dependências
 COPY package*.json ./
@@ -12,7 +21,9 @@ COPY package*.json ./
 RUN npm ci
 
 # Copia o código-fonte e configurações
-COPY . .
+COPY tsconfig.json ./
+COPY prisma ./prisma
+COPY src ./src
 
 #URL Padrão para a geração do Prisma Client
 ENV DATABASE_URL="postgresql://manager:password@localhost:5432/manager_db?schema=public"
@@ -27,7 +38,7 @@ RUN npm run build
 RUN cp src/main/config/swagger-output.json dist/src/main/config/swagger-output.json
 
 # ==========================================
-# Estágio 2: Runner (Ambiente de Execução)
+# Estágio 3: Runner (Ambiente de Execução)
 # ==========================================
 FROM node:26-alpine AS runner
 
@@ -35,24 +46,30 @@ WORKDIR /usr/src/app
 
 ENV NODE_ENV=production
 
-# Copia apenas os arquivos de manifesto de pacotes
-COPY package*.json ./
+RUN apk add --no-cache openssl
 
-# Instala APENAS as dependências de produção para reduzir o tamanho da imagem
-RUN npm ci --only=production
+# Copia apenas os arquivos de manifesto de pacotes
+COPY --chown=node:node package*.json ./
+
+
+COPY --chown=node:node --from=deps /usr/src/app/node_modules ./node_modules
 
 # Copia a pasta /dist gerada no estágio de build
-COPY --from=builder /usr/src/app/dist ./dist
+COPY --chown=node:node --from=builder /usr/src/app/dist ./dist
 
 # Copia o schema do Prisma
-COPY --from=builder /usr/src/app/prisma ./prisma
+COPY --chown=node:node --from=builder /usr/src/app/prisma ./prisma
 
 # Copia o client do Prisma
-COPY --from=builder /usr/src/app/generated ./generated
-COPY --from=builder /usr/src/app/node_modules/.prisma ./node_modules/.prisma
+COPY --chown=node:node --from=builder /usr/src/app/generated ./generated
+COPY --chown=node:node --from=builder /usr/src/app/generated ./dist/generated
+COPY --chown=node:node --from=builder /usr/src/app/node_modules/.prisma ./node_modules/.prisma
+
+# Ajusta permissões e muda para o usuário não-root nativo da imagem Node
+USER node
 
 # Expõe a porta onde o Express escuta
 EXPOSE 3333
 
 # Comando para subir o servidor em produção
-CMD ["node", "dist/src/main/server.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/src/main/server.js"]

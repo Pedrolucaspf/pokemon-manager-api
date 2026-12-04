@@ -1,4 +1,4 @@
-import { GetCurrentUserUseCase } from '@application/getCurrentUser';
+import { GetCurrentUserUseCase } from '@application/useCases/getCurrentUser';
 import { InMemoryTrainerRepository } from '../../mocks/in-memory-trainer-repository';
 import { Trainer } from '@domain/entities/trainer';
 import { NotFoundError } from '@domain/errors/not-found-error';
@@ -32,8 +32,6 @@ describe('GetCurrentTrainerUseCase (Unit)', () => {
   });
 
   it('deve lançar NotFoundError se o usuário não existir', async () => {
-    await expect(sut.execute('id-inexistente')).rejects.toBeInstanceOf(
-      NotFoundError,
-    );
+    await expect(sut.execute('id-inexistente')).rejects.toBeInstanceOf(NotFoundError);
   });
 });

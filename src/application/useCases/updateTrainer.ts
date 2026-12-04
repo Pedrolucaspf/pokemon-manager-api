@@ -6,12 +6,7 @@ import { BadRequestError } from '@domain/errors/bad-request-error';
 export class UpdateTrainerUseCase {
   constructor(private TrainerRepository: ITrainerRepository) {}
 
-  async execute(
-    name: string,
-    email: string,
-    city: string,
-    password: string,
-  ): Promise<Trainer> {
+  async execute(name: string, email: string, city: string, password: string): Promise<Trainer> {
     const trainer = await this.TrainerRepository.findByEmail(email);
 
     if (!trainer) {

@@ -34,9 +34,7 @@ export class PrismaTrainerRepository implements ITrainerRepository {
   async findAll(): Promise<Trainer[]> {
     const trainersRaw = await prisma.trainer.findMany();
 
-    return trainersRaw.map((row: PrismaTrainer) =>
-      PrismaTrainerMapper.toDomain(row),
-    );
+    return trainersRaw.map((row: PrismaTrainer) => PrismaTrainerMapper.toDomain(row));
   }
 
   async findByEmail(email: string): Promise<Trainer | null> {
@@ -73,8 +71,6 @@ export class PrismaTrainerRepository implements ITrainerRepository {
       },
     });
 
-    return trainersRaw.map((row: PrismaTrainer) =>
-      PrismaTrainerMapper.toDomain(row),
-    );
+    return trainersRaw.map((row: PrismaTrainer) => PrismaTrainerMapper.toDomain(row));
   }
 }

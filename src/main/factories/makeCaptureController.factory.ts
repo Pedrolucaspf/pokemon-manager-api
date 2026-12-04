@@ -18,14 +18,7 @@ export function makeCaptureController(): CaptureController {
     trainerRepository,
     pokeAxiosGateway,
   );
-  const releasePokemonUseCase = new ReleasePokemonUseCase(
-    captureRepository,
-    trainerRepository,
-  );
+  const releasePokemonUseCase = new ReleasePokemonUseCase(captureRepository, trainerRepository);
 
-  return new CaptureController(
-    listCapturesUseCase,
-    createCaptureUseCase,
-    releasePokemonUseCase,
-  );
+  return new CaptureController(listCapturesUseCase, createCaptureUseCase, releasePokemonUseCase);
 }

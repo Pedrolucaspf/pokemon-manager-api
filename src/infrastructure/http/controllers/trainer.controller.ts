@@ -17,11 +17,7 @@ export class TrainerController {
     private authenticateTrainerUseCase: AuthenticateTrainerUseCase,
     private updateTrainerRoleUseCase: UpdateTrainerRoleUseCase,
   ) {}
-  async create(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async create(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { name, email, city, password } = req.body;
       const trainer = await this.createTrainerUseCase.execute({
@@ -47,20 +43,11 @@ export class TrainerController {
     }
   }
 
-  async update(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async update(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { email } = req.params;
       const { name, city, password } = req.body;
-      const trainer = await this.updateTrainerUseCase.execute(
-        name,
-        String(email),
-        city,
-        password,
-      );
+      const trainer = await this.updateTrainerUseCase.execute(name, String(email), city, password);
 
       return res.status(200).json({
         message: 'Treinador atualizado.',
@@ -78,11 +65,7 @@ export class TrainerController {
     }
   }
 
-  async updateRole(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async updateRole(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { id } = req.params;
       const { role } = req.body;
@@ -103,11 +86,7 @@ export class TrainerController {
     }
   }
 
-  async delete(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async delete(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { email } = req.params;
       const trainer = await this.deleteTrainerUseCase.execute(String(email));
@@ -127,11 +106,7 @@ export class TrainerController {
     }
   }
 
-  async list(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async list(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const name = req.query.name as string;
       let trainers;
@@ -155,27 +130,17 @@ export class TrainerController {
     }
   }
 
-  async getByEmail(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async getByEmail(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { email } = req.params;
-      const trainer = await this.getTrainerByEmailUseCase.execute(
-        String(email),
-      );
+      const trainer = await this.getTrainerByEmailUseCase.execute(String(email));
       return res.status(200).json(trainer);
     } catch (error) {
       next(error);
     }
   }
 
-  async authenticate(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async authenticate(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { email, password } = req.body;
 

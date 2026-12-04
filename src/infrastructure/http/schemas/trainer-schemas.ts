@@ -46,11 +46,9 @@ export const updateTrainerRoleParamsSchema = z.object({
 });
 
 export const updateTrainerRoleBodySchema = z.object({
-  role: z
-    .string()
-    .refine((val) => userRole.some((type) => type === val.toUpperCase()), {
-      message: `Role inserido inválido`,
-    }),
+  role: z.string().refine((val) => userRole.some((type) => type === val.toUpperCase()), {
+    message: `Role inserido inválido`,
+  }),
 });
 
 export const getTrainerByEmailSchema = z.object({
@@ -65,12 +63,8 @@ export const listTrainersSchema = z.object({
 });
 
 export const authenticateSchema = z.object({
-  email: z
-    .string({ error: 'O e-mail é obrigatório' })
-    .email('E-mail em formato inválido'),
-  password: z
-    .string({ error: 'A senha é obrigatória' })
-    .min(1, 'A senha é obrigatória'),
+  email: z.string({ error: 'O e-mail é obrigatório' }).email('E-mail em formato inválido'),
+  password: z.string({ error: 'A senha é obrigatória' }).min(1, 'A senha é obrigatória'),
 });
 
 // Inferência automática de tipos TypeScript a partir dos schemas Zod
@@ -80,9 +74,5 @@ export type UpdateTrainerParams = z.infer<typeof updateTrainerParamsSchema>;
 export type UpdateTrainerBody = z.infer<typeof updateTrainerBodySchema>;
 export type listTrainersParams = z.infer<typeof listTrainersSchema>;
 export type authenticateTrainerParams = z.infer<typeof authenticateSchema>;
-export type UpdateTrainerRoleParams = z.infer<
-  typeof updateTrainerRoleParamsSchema
->;
-export type UpdateTrainerBodyParams = z.infer<
-  typeof updateTrainerRoleBodySchema
->;
+export type UpdateTrainerRoleParams = z.infer<typeof updateTrainerRoleParamsSchema>;
+export type UpdateTrainerBodyParams = z.infer<typeof updateTrainerRoleBodySchema>;

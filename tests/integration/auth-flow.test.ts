@@ -27,12 +27,10 @@ describe('Fluxo de Autenticação e Segurança de Borda (Integration)', () => {
     expect(registerResponse.body.data).not.toHaveProperty('password');
 
     // 2. Autenticação (POST /trainers/authenticate)
-    const loginResponse = await request(app)
-      .post('/api/v1/trainers/authenticate')
-      .send({
-        email: 'cynthia@sinnoh.com',
-        password: 'garchompStrongPassword123',
-      });
+    const loginResponse = await request(app).post('/api/v1/trainers/authenticate').send({
+      email: 'cynthia@sinnoh.com',
+      password: 'garchompStrongPassword123',
+    });
 
     expect(loginResponse.status).toBe(200);
     const { token } = loginResponse.body;
@@ -88,4 +86,8 @@ describe('Fluxo de Autenticação e Segurança de Borda (Integration)', () => {
 
     expect(blockedAttempt.status).toBe(429);
   });
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
 });

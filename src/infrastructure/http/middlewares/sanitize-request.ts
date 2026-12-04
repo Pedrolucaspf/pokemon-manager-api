@@ -38,10 +38,7 @@ function deepSanitize(target: unknown): unknown {
 /**
  * Atualiza um objeto existente sem reatribuir sua referência (compatível com Express 5).
  */
-function mutateObject(
-  target: Record<string, unknown>,
-  sanitized: Record<string, unknown>,
-): void {
+function mutateObject(target: Record<string, unknown>, sanitized: Record<string, unknown>): void {
   for (const key of Object.keys(target)) {
     delete target[key];
   }
@@ -51,11 +48,7 @@ function mutateObject(
 /**
  * Middleware composto de sanitização profunda (NoSQL + XSS)
  */
-export const sanitizeRequest = (
-  req: Request,
-  res: Response,
-  next: NextFunction,
-): void => {
+export const sanitizeRequest = (req: Request, res: Response, next: NextFunction): void => {
   const mongoOptions = { replaceWith: '_' };
 
   // 1. Sanitiza req.body (permite reatribuição)

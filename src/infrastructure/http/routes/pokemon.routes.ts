@@ -13,11 +13,8 @@ import { ensureAuthenticated } from '../middlewares/authenticatedHandler';
 const pokemonRoutes = Router();
 const pokemonController = makePokemonController();
 
-pokemonRoutes.get(
-  '/pokemons',
-  validateRequest({ query: listPokemonsSchema }),
-  (req, res) => {
-    /*
+pokemonRoutes.get('/pokemons', validateRequest({ query: listPokemonsSchema }), (req, res) => {
+  /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Lista todos os pokemons'
     #swagger.description = 'Endpoint para listar pokemons cadastrados.'
@@ -55,9 +52,8 @@ pokemonRoutes.get(
       }
     }
   */
-    return pokemonController.list(req, res);
-  },
-);
+  return pokemonController.list(req, res);
+});
 
 pokemonRoutes.get(
   '/pokedex',
@@ -126,11 +122,8 @@ pokemonRoutes.get(
   },
 );
 
-pokemonRoutes.post(
-  '/pokemons',
-  validateRequest({ body: createPokemonSchema }),
-  (req, res) => {
-    /*
+pokemonRoutes.post('/pokemons', validateRequest({ body: createPokemonSchema }), (req, res) => {
+  /*
     #swagger.tags = ['Pokemons']
     #swagger.summary = 'Cria um novo pokemon'
     #swagger.requestBody = {
@@ -166,9 +159,8 @@ pokemonRoutes.post(
       }
     }
   */
-    return pokemonController.create(req, res);
-  },
-);
+  return pokemonController.create(req, res);
+});
 
 pokemonRoutes.put(
   '/pokemons/:id',

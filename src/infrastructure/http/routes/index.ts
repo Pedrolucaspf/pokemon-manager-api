@@ -5,8 +5,8 @@ import { authRoutes } from './auth-routes';
 
 const routes = Router();
 
-routes.use('/api/v1/', pokemonRoutes);
-routes.use('/api/v1/trainers', trainerRoutes);
-routes.use('/api/v1/auth', authRoutes);
+routes.use('/', pokemonRoutes);
+routes.use('/trainers', trainerRoutes);
+routes.use('/auth', authRoutes);
 
 export { routes };
