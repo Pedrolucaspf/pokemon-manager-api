@@ -27,6 +27,8 @@ const captureController = makeCaptureController();
 
 trainerRoutes.get(
   '/',
+  ensureAuthenticated,
+  roleHandler(['ADMIN']),
   validateRequest({ query: listTrainersSchema }),
   (req, res, next) => {
     /*
@@ -40,7 +42,9 @@ trainerRoutes.get(
       required: false,
       type: 'string'
     }
-
+    #swagger.security = [{
+        "bearerAuth": []
+      }]
     #swagger.parameters['parseAsync(req'] = { in: 'query', implicit: true, schema: { type: 'string' }, ignore: true }
 
     #swagger.responses[200] = {
@@ -66,12 +70,17 @@ trainerRoutes.get(
 
 trainerRoutes.get(
   '/:email',
+  ensureAuthenticated,
+  roleHandler(['ADMIN']),
   validateRequest({ params: getTrainerByEmailSchema }),
   (req, res, next) => {
     /*
     #swagger.tags = ['Trainers']
     #swagger.summary = 'Busca treinador por email'
     #swagger.description = 'Endpoint para buscar treinador cadastrado a partir de seu email.'
+    #swagger.security = [{
+        "bearerAuth": []
+      }]
     #swagger.parameters['parseAsync(req'] = { in: 'query', implicit: true, schema: { type: 'string' }, ignore: true }
     #swagger.responses[200] = {
       description: 'Treinador retornado com sucesso.',
@@ -210,7 +219,7 @@ trainerRoutes.patch(
 trainerRoutes.delete(
   '/:email',
   ensureAuthenticated,
-  roleHandler(['USER', 'ADMIN']),
+  roleHandler(['ADMIN']),
   validateRequest({ params: getTrainerByEmailSchema }),
   (req, res, next) => {
     /*
@@ -242,7 +251,6 @@ trainerRoutes.delete(
 trainerRoutes.post(
   '/me/catch',
   ensureAuthenticated,
-  roleHandler(['USER', 'ADMIN']),
   validateRequest({
     body: createCaptureBodySchema,
   }),
@@ -376,7 +384,6 @@ trainerRoutes.post(
 trainerRoutes.delete(
   '/me/team/:captureId',
   ensureAuthenticated,
-  roleHandler(['USER', 'ADMIN']),
   validateRequest({
     params: releasePokemonParamsSchema,
   }),
