@@ -16,7 +16,7 @@
     "test:watch": "jest --watch",
     "test:unit": "jest --testPathPatterns=tests/unit",
     "test:integration": "dotenv run -f .env.test -- npx prisma migrate deploy && dotenv run -f .env.test -- jest --testPathPatterns=tests/integration --runInBand --detectOpenHandles --forceExit",
-    "test:coverage": "dotenv run -f .env.test -- jest --coverage --runInBand --forceExit",
+    "test:coverage": "dotenv run -f .env.test -- jest --coverage --runInBand --detectOpenHandles --forceExit",
     "test:ci": "jest --ci --coverage --runInBand",
     "test:all": "npm run test:unit && npm run test:integration"
   },
