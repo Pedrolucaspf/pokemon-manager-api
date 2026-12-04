@@ -1,3 +1,4 @@
+// eslint-disable no-console
 import { env } from '../infrastructure/config/env';
 import express, { Express } from 'express';
 import { setupSwagger } from '@main/config/swagger';
@@ -7,10 +8,7 @@ import helmet from 'helmet';
 import cors from 'cors';
 import { helmetOptions } from '@infrastructure/http/config/helmet-options';
 import { corsOptions } from '@infrastructure/http/config/cors-options';
-import {
-  apiRateLimiter,
-  authRateLimiter,
-} from '@infrastructure/http/middlewares/rate-limiter';
+import { apiRateLimiter, authRateLimiter } from '@infrastructure/http/middlewares/rate-limiter';
 import { sanitizeRequest } from '@infrastructure/http/middlewares/sanitize-request';
 const app: Express = express();
 
@@ -61,12 +59,8 @@ app.use('/api/v1', routes);
 app.use(errorHandler);
 
 app.listen(env.PORT, () => {
-  console.log(
-    `🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`,
-  );
-  console.log(
-    `📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`,
-  );
+  //console.log(`🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`);
+  //console.log(`📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`);
 });
 
 export { app };

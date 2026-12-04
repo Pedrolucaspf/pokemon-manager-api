@@ -18,9 +18,7 @@ export class CreateCaptureUseCase {
   ) {}
 
   async execute(data: CreateCaptureDTO): Promise<Capture> {
-    const existsInExternalApi = await this.pokeExternalGateway.findByName(
-      data.pokemonName,
-    );
+    const existsInExternalApi = await this.pokeExternalGateway.findByName(data.pokemonName);
 
     if (!existsInExternalApi) {
       throw new NotFoundError('Pokemon com este nome');
@@ -31,8 +29,9 @@ export class CreateCaptureUseCase {
     if (!trainerExists) {
       throw new NotFoundError('Treinador');
     } else {
-      const numPokemonsDoTreinador =
-        await this.CaptureRepository.countPokemonsByTrainer(data.trainerId);
+      const numPokemonsDoTreinador = await this.CaptureRepository.countPokemonsByTrainer(
+        data.trainerId,
+      );
       if (numPokemonsDoTreinador >= 6) {
         throw new ConflictError(
           'Treinador já alcançou o limite máximo de 6 pokemons. Não é possível adicionar mais.',

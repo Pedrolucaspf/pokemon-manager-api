@@ -10,11 +10,7 @@ export class ReleasePokemonUseCase {
     private TrainerRepository: ITrainerRepository,
   ) {}
 
-  async execute(
-    id: string,
-    requesterId: string,
-    requesterRole: string,
-  ): Promise<Capture> {
+  async execute(id: string, requesterId: string, requesterRole: string): Promise<Capture> {
     const deletable = await this.CaptureRepository.findById(id);
 
     if (!deletable) {
@@ -22,9 +18,7 @@ export class ReleasePokemonUseCase {
     }
 
     if (requesterRole == 'USER' && requesterId != deletable.trainerId) {
-      throw new ForbiddenError(
-        'Você não tem permissão para alterar pokemons de outro treinador.',
-      );
+      throw new ForbiddenError('Você não tem permissão para alterar pokemons de outro treinador.');
     } else {
       await this.CaptureRepository.delete(id);
       return deletable;

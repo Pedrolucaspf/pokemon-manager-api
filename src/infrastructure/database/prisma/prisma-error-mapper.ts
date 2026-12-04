@@ -11,9 +11,7 @@ export class PrismaErrorMapper {
       case 'P2002': {
         // Violação de constraint Única (Unique constraint)
         const target = (error.meta?.target as string[])?.join(', ') || 'campo';
-        return new ConflictError(
-          `Já existe um registro cadastrado com este ${target}`,
-        );
+        return new ConflictError(`Já existe um registro cadastrado com este ${target}`);
       }
       case 'P2025': {
         // Registro não encontrado para atualização ou exclusão
@@ -21,15 +19,11 @@ export class PrismaErrorMapper {
       }
       case 'P2003': {
         // Violação de Chave Estrangeira (Foreign key constraint)
-        return new BadRequestError(
-          'Relacionamento inválido. O recurso associado não existe',
-        );
+        return new BadRequestError('Relacionamento inválido. O recurso associado não existe');
       }
       default:
         // Caso ocorra algum erro do Prisma não mapeado explicitamente
-        return new InternalServerError(
-          'Erro ao processar operação no banco de dados',
-        );
+        return new InternalServerError('Erro ao processar operação no banco de dados');
     }
   }
 }

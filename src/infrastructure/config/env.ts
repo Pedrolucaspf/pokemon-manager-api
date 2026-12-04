@@ -2,24 +2,14 @@ import 'dotenv/config';
 import { z } from 'zod';
 
 const envSchema = z.object({
-  NODE_ENV: z
-    .enum(['development', 'test', 'production'])
-    .default('development'),
+  NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().default(3333),
-  DATABASE_URL: z
-    .string()
-    .url('DATABASE_URL deve ser uma URL válida de conexão'),
+  DATABASE_URL: z.string().url('DATABASE_URL deve ser uma URL válida de conexão'),
   JWT_SECRET: z
     .string()
-    .min(
-      32,
-      'JWT_SECRET deve ter no mínimo 32 caracteres para segurança adequada',
-    ),
+    .min(32, 'JWT_SECRET deve ter no mínimo 32 caracteres para segurança adequada'),
   JWT_EXPIRES_IN: z.string().default('15m'),
-  POKEAPI_BASE_URL: z
-    .string()
-    .url()
-    .default('https://pokeapi.co/api/v2/pokemon'),
+  POKEAPI_BASE_URL: z.string().url().default('https://pokeapi.co/api/v2/pokemon'),
   FRONTEND_URL: z.string().url().default('http://localhost:3333'),
 });
 

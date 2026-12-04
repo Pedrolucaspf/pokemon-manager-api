@@ -56,9 +56,7 @@ export class Pokemon {
       throw new UnprocessableError('Valor inválido para a defesa.');
     } else if (props.stats.hp < 0) {
       throw new UnprocessableError('Valor inválido para o hp.');
-    } else if (
-      !Object.values(pokemonType).includes(props.type1 as pokemonType)
-    ) {
+    } else if (!Object.values(pokemonType).includes(props.type1 as pokemonType)) {
       throw new UnprocessableError('Tipo 1 inserido inválido.');
     } else if (props.type2 != null) {
       if (!Object.values(pokemonType).includes(props.type2 as pokemonType)) {

@@ -8,8 +8,7 @@ export const apiRateLimiter = rateLimit({
   legacyHeaders: false,
   message: {
     status: 'error',
-    message:
-      'Muitas requisições originadas deste IP. Tente novamente em 15 minutos.',
+    message: 'Muitas requisições originadas deste IP. Tente novamente em 15 minutos.',
   },
 });
 

@@ -16,13 +16,8 @@ export function makeTrainerController(): TrainerController {
   const hashProvider = new BcryptHashProvider();
 
   const listTrainersUseCase = new ListTrainersUseCase(trainerRepository);
-  const createTrainerUseCase = new CreateTrainerUseCase(
-    trainerRepository,
-    hashProvider,
-  );
-  const getTrainerByEmailUseCase = new GetTrainerByEmailUseCase(
-    trainerRepository,
-  );
+  const createTrainerUseCase = new CreateTrainerUseCase(trainerRepository, hashProvider);
+  const getTrainerByEmailUseCase = new GetTrainerByEmailUseCase(trainerRepository);
   const updateTrainerUseCase = new UpdateTrainerUseCase(trainerRepository);
   const deleteTrainerUseCase = new DeleteTrainerUseCase(trainerRepository);
   const authenticateTrainerUseCase = new AuthenticateTrainerUseCase(
@@ -30,9 +25,7 @@ export function makeTrainerController(): TrainerController {
     hashProvider,
   );
 
-  const updateTrainerRoleUseCase = new UpdateTrainerRoleUseCase(
-    trainerRepository,
-  );
+  const updateTrainerRoleUseCase = new UpdateTrainerRoleUseCase(trainerRepository);
 
   return new TrainerController(
     listTrainersUseCase,

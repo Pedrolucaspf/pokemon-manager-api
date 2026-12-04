@@ -17,9 +17,7 @@ export class CreateTrainerUseCase {
   ) {}
 
   async execute(data: CreateTrainerDTO): Promise<Trainer> {
-    const TrainerAlreadyExists = await this.TrainerRepository.findByEmail(
-      data.email,
-    );
+    const TrainerAlreadyExists = await this.TrainerRepository.findByEmail(data.email);
 
     if (TrainerAlreadyExists) {
       throw new ConflictError('Trainer com este email já está cadastrado.');

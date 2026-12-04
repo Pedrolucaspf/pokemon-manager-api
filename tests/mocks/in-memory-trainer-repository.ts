@@ -42,9 +42,7 @@ export class InMemoryTrainerRepository implements ITrainerRepository {
   }
 
   async searchByName(name: string): Promise<Trainer[]> {
-    const trainers = this.items.filter(
-      (t) => t.name.toLowerCase() === String(name).toLowerCase(),
-    );
+    const trainers = this.items.filter((t) => t.name.toLowerCase() === String(name).toLowerCase());
     return trainers;
   }
 

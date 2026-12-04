@@ -1,5 +1,5 @@
 import { ITrainerRepository } from '@domain/repositories/trainer.repository';
-import { GetTrainerResponseDTO } from './useCases/getTrainerByEmail';
+import { GetTrainerResponseDTO } from './getTrainerByEmail';
 import { NotFoundError } from '@domain/errors/not-found-error';
 
 export class GetCurrentUserUseCase {

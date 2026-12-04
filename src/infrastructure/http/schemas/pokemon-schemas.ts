@@ -32,32 +32,20 @@ export const createPokemonSchema = z.object({
     .trim(),
   type1: z
     .string()
-    .refine(
-      (val) =>
-        pokeType.some((type) => type.toLowerCase() === val.toLowerCase()),
-      {
-        message: `Tipo inserido inválido`,
-      },
-    ),
+    .refine((val) => pokeType.some((type) => type.toLowerCase() === val.toLowerCase()), {
+      message: `Tipo inserido inválido`,
+    }),
   type2: z
     .string()
-    .refine(
-      (val) =>
-        pokeType.some((type) => type.toLowerCase() === val.toLowerCase()),
-      {
-        message: `Tipo inserido inválido`,
-      },
-    )
+    .refine((val) => pokeType.some((type) => type.toLowerCase() === val.toLowerCase()), {
+      message: `Tipo inserido inválido`,
+    })
     .optional(),
   rarity: z
     .string()
-    .refine(
-      (val) =>
-        pokeRarity.some((rarity) => rarity.toLowerCase() === val.toLowerCase()),
-      {
-        message: `Tipo inserido inválido`,
-      },
-    ),
+    .refine((val) => pokeRarity.some((rarity) => rarity.toLowerCase() === val.toLowerCase()), {
+      message: `Tipo inserido inválido`,
+    }),
   level: z.number().int().min(1).max(100),
   attack: z.number().int().min(1).max(9999),
   defense: z.number().int().min(1).max(9999),
@@ -72,42 +60,24 @@ export const updatePokemonParamsSchema = z.object({
 
 export const updatePokemonBodySchema = z
   .object({
-    name: z
-      .string()
-      .min(2, 'O nome deve ter no mínimo 3 caracteres')
-      .trim()
-      .optional(),
+    name: z.string().min(2, 'O nome deve ter no mínimo 3 caracteres').trim().optional(),
     type1: z
       .string()
-      .refine(
-        (val) =>
-          pokeType.some((type) => type.toLowerCase() === val.toLowerCase()),
-        {
-          message: `Tipo inserido inválido`,
-        },
-      )
+      .refine((val) => pokeType.some((type) => type.toLowerCase() === val.toLowerCase()), {
+        message: `Tipo inserido inválido`,
+      })
       .optional(),
     type2: z
       .string()
-      .refine(
-        (val) =>
-          pokeType.some((type) => type.toLowerCase() === val.toLowerCase()),
-        {
-          message: `Tipo inserido inválido`,
-        },
-      )
+      .refine((val) => pokeType.some((type) => type.toLowerCase() === val.toLowerCase()), {
+        message: `Tipo inserido inválido`,
+      })
       .optional(),
     rarity: z
       .string()
-      .refine(
-        (val) =>
-          pokeRarity.some(
-            (rarity) => rarity.toLowerCase() === val.toLowerCase(),
-          ),
-        {
-          message: `Tipo inserido inválido`,
-        },
-      )
+      .refine((val) => pokeRarity.some((rarity) => rarity.toLowerCase() === val.toLowerCase()), {
+        message: `Tipo inserido inválido`,
+      })
       .optional(),
     level: z.number().int().min(1).max(100).optional(),
     attack: z.number().int().min(1).max(9999).optional(),
@@ -127,13 +97,9 @@ export const getPokemonByIdSchema = z.object({
 export const listPokemonsSchema = z.object({
   type: z
     .string()
-    .refine(
-      (val) =>
-        pokeType.some((type) => type.toLowerCase() === val.toLowerCase()),
-      {
-        message: `Tipo inserido inválido`,
-      },
-    )
+    .refine((val) => pokeType.some((type) => type.toLowerCase() === val.toLowerCase()), {
+      message: `Tipo inserido inválido`,
+    })
     .optional(),
   search: z.string().optional(),
 });

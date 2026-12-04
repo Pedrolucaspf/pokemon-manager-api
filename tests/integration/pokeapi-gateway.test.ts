@@ -20,12 +20,10 @@ describe('Uso da PokéAPI - Teste Hermético com Nock (Integration)', () => {
       password: 'onixPassword123',
     });
 
-    const login = await request(app)
-      .post('/api/v1/trainers/authenticate')
-      .send({
-        email: 'brock@pewter.com',
-        password: 'onixPassword123',
-      });
+    const login = await request(app).post('/api/v1/trainers/authenticate').send({
+      email: 'brock@pewter.com',
+      password: 'onixPassword123',
+    });
 
     authToken = login.body.token;
   });

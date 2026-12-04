@@ -35,9 +35,7 @@ export class CreatePokemonUseCase {
       throw new ConflictError('Pokemon com este id já está cadastrado.');
     }
 
-    const existsInExternalApi = await this.pokeExternalGateway.findByName(
-      data.name,
-    );
+    const existsInExternalApi = await this.pokeExternalGateway.findByName(data.name);
 
     if (!existsInExternalApi) {
       throw new NotFoundError('Pokemon com este nome');
@@ -84,15 +82,14 @@ export class CreatePokemonUseCase {
     }
 
     if (data.trainerId != null) {
-      const TrainerExists = await this.TrainerRepository.findById(
-        data.trainerId,
-      );
+      const TrainerExists = await this.TrainerRepository.findById(data.trainerId);
 
       if (!TrainerExists) {
         throw new NotFoundError('Treinador');
       } else {
-        const numPokemonsDoTreinador =
-          await this.PokemonRepository.countPokemonsByTrainer(data.trainerId);
+        const numPokemonsDoTreinador = await this.PokemonRepository.countPokemonsByTrainer(
+          data.trainerId,
+        );
         if (numPokemonsDoTreinador >= 6) {
           throw new ConflictError(
             'Treinador já alcançou o limite máximo de 6 pokemons. Não é possível adicionar mais.',

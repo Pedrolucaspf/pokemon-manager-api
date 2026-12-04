@@ -1,6 +1,6 @@
 // src/infrastructure/http/controllers/auth-advanced.controller.ts
 import { Request, Response, NextFunction } from 'express';
-import { GetCurrentUserUseCase } from '@application/getCurrentUser';
+import { GetCurrentUserUseCase } from '@application/useCases/getCurrentUser';
 import { RefreshTokenUseCase } from '@application/useCases/refreshToken';
 import { TokenRepository } from '@domain/repositories/token-repository';
 
@@ -12,11 +12,7 @@ export class AuthAdvancedController {
   ) {}
 
   // GET /auth/me
-  async me(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async me(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const userId = req.user!.id;
       const user = await this.getCurrentUserUseCase.execute(userId);
@@ -27,11 +23,7 @@ export class AuthAdvancedController {
   }
 
   // POST /auth/refresh-token
-  async refreshToken(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async refreshToken(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { refreshToken } = req.body;
       const result = await this.refreshTokenUseCase.execute({ refreshToken });
@@ -42,11 +34,7 @@ export class AuthAdvancedController {
   }
 
   // POST /auth/logout
-  async logout(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async logout(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const authHeader = req.headers.authorization;
       if (authHeader) {

@@ -10,11 +10,7 @@ export class CaptureController {
     private createCaptureUseCase: CreateCaptureUseCase,
     private releasePokemonUseCase: ReleasePokemonUseCase,
   ) {}
-  async create(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async create(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       if (!req.user) {
         throw new UnauthorizedError('Autenticação necessária');
@@ -57,11 +53,7 @@ export class CaptureController {
     return res.status(200).json({ data: formattedCaptures });
   }
 
-  async release(
-    req: Request,
-    res: Response,
-    next: NextFunction,
-  ): Promise<Response | void> {
+  async release(req: Request, res: Response, next: NextFunction): Promise<Response | void> {
     try {
       const { captureId } = req.params;
 
