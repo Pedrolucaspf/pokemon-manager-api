@@ -46,6 +46,11 @@ enum Rarity{
   @@map("pokemonrarity")
 }
 
+enum Role {
+  USER
+  ADMIN
+}
+
 model Pokemon {
   id        Int   @id
   name      String
@@ -70,9 +75,13 @@ model Trainer {
   email     String   @unique
   city      String
   createdAt DateTime @default(now()) @map("created_at")
+  password  String
+  role      Role     @default(USER)
+  updatedAt DateTime? @updatedAt
 
   pokemons Pokemon[]
   captures Capture[]
+  refreshToken RefreshToken?
   @@map("trainers")
 }
 
@@ -88,4 +97,15 @@ model Capture {
   trainer Trainer? @relation(fields: [trainerId], references: [id], onDelete: Cascade)
 
   @@map("capture")
+}
+
+model RefreshToken {
+  id               String  @id @default(uuid()) @db.Uuid
+  token            String  @unique
+  trainerId        String  @db.Uuid @unique
+  expiresIn        DateTime
+
+  trainer Trainer @relation(fields: [trainerId], references: [id], onDelete: Cascade)
+
+  @@map("refreshToken")
 }

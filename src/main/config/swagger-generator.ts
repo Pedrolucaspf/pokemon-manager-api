@@ -11,6 +11,15 @@ const doc = {
   host: 'localhost:3333',
   basePath: '/api/v1',
   schemes: ['http'],
+  components: {
+    securitySchemes: {
+      bearerAuth: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+      },
+    },
+  },
   consumes: ['application/json'],
   produces: ['application/json'],
   tags: [
@@ -69,7 +78,7 @@ const doc = {
 const outputFile = path.resolve(__dirname, 'swagger-output.json');
 
 const endpointsFiles = [
-  path.resolve(__dirname, '../../infrastructure/http/routes/pokemon.routes.ts'),
+  path.resolve(__dirname, '../../infrastructure/http/routes/index.ts'),
 ];
 
 swaggerAutogen({ openapi: '3.0.0' })(outputFile, endpointsFiles, doc);

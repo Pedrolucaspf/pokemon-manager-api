@@ -5,4 +5,6 @@ export interface ICaptureRepository {
   listByTrainerId(trainerId: string): Promise<Capture[]>;
   findAll(): Promise<Capture[]>;
   countPokemonsByTrainer(trainerId: string): Promise<number>;
+  delete(id: string): Promise<void>;
+  findById(id: string): Promise<Capture | null>;
 }

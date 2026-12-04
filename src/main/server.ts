@@ -1,25 +1,72 @@
-import express from 'express';
+import { env } from '../infrastructure/config/env';
+import express, { Express } from 'express';
 import { setupSwagger } from '@main/config/swagger';
-import { pokemonRoutes } from '@infrastructure/http/routes/pokemon.routes';
+import { routes } from '@infrastructure/http/routes';
 import { errorHandler } from '@infrastructure/http/middlewares/errorHandler';
+import helmet from 'helmet';
+import cors from 'cors';
+import { helmetOptions } from '@infrastructure/http/config/helmet-options';
+import { corsOptions } from '@infrastructure/http/config/cors-options';
+import {
+  apiRateLimiter,
+  authRateLimiter,
+} from '@infrastructure/http/middlewares/rate-limiter';
+import { sanitizeRequest } from '@infrastructure/http/middlewares/sanitize-request';
+const app: Express = express();
 
-const app = express();
+/* -------------------------------------------------------------------------- */
+/* [PONTO 1] HEADERS DEFENSIVOS COM HELMET                                    */
+/* -------------------------------------------------------------------------- */
+// Aplica HSTS, No-Sniff, Frameguard (anti-clickjacking) e libera assets do Swagger
+app.use(helmet(helmetOptions));
 
-app.use(express.json());
+/* -------------------------------------------------------------------------- */
+/* [PONTO 2] ISOLAMENTO DE ORIGEM (CORS RESTRICTIVO)                         */
+/* -------------------------------------------------------------------------- */
+// Limita o consumo do navegador à whitelist permitida (FRONTEND_URL)
+app.use(cors(corsOptions));
+
+/* -------------------------------------------------------------------------- */
+/* [PONTO 3] RATE LIMITING GLOBAL (ANTI-DOS)                                  */
+/* -------------------------------------------------------------------------- */
+// Limita requisições por IP na borda antes de alocar memória com parse de body
+app.use('/api', apiRateLimiter);
+
+/* -------------------------------------------------------------------------- */
+/* BODY PARSERS COM LIMITE DE CARGA                                           */
+/* -------------------------------------------------------------------------- */
+// Evita exaustão de buffer com payloads gigantescos
+app.use(express.json({ limit: '10kb' }));
+app.use(express.urlencoded({ extended: true, limit: '10kb' }));
+
+/* -------------------------------------------------------------------------- */
+/* [PONTO 4] SANITIZAÇÃO DE ENTRADA (ANTI-XSS & ANTI-NOSQL INJECTION)         */
+/* -------------------------------------------------------------------------- */
+// Remove operadores de injeção ($ e .) e higieniza tags HTML em body, query e params
+app.use(sanitizeRequest);
 
 // 1. Documentação Swagger
 setupSwagger(app);
 
-app.use('/api/v1', pokemonRoutes);
+/* -------------------------------------------------------------------------- */
+/* [PONTO 3.B] RATE LIMITING ESTRITO PARA ENDPOINTS SENSÍVEIS (ANTI-BRUTE)    */
+/* -------------------------------------------------------------------------- */
+// Limita tentativas consecutivas de autenticação a no máximo 5 requisições por janela
+app.use('/api/v1/auth/sessions', authRateLimiter);
+app.use('/api/v1/auth/refresh-token', authRateLimiter);
+
+app.use('/api/v1', routes);
 
 // 3. Middleware Global de Erros (OBRIGATORIAMENTE NO FINAL)
 app.use(errorHandler);
 
-const PORT = 3333;
-
-app.listen(PORT, () => {
-  console.log(`🚀 [server]: Servidor rodando em http://localhost:${PORT}`);
+app.listen(env.PORT, () => {
   console.log(
-    `📖 [docs]: Swagger rodando em http://localhost:${PORT}/api/docs`,
+    `🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`,
+  );
+  console.log(
+    `📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`,
   );
 });
+
+export { app };

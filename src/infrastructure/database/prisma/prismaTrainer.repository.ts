@@ -2,16 +2,13 @@ import { Trainer } from '@domain/entities/trainer';
 import { ITrainerRepository } from '@domain/repositories/trainer.repository';
 import { Trainer as PrismaTrainer } from '../../../../generated/prisma/client';
 import { prisma } from './client';
+import { PrismaTrainerMapper } from './prismaTrainer.mapper';
 
 export class PrismaTrainerRepository implements ITrainerRepository {
-  async create(trainer: Trainer): Promise<void> {
-    await prisma.trainer.create({
-      data: {
-        name: trainer.name,
-        email: trainer.email,
-        city: trainer.city,
-      },
-    });
+  async create(trainer: Trainer): Promise<Trainer> {
+    const data = PrismaTrainerMapper.toPrisma(trainer);
+    const created = await prisma.trainer.create({ data });
+    return PrismaTrainerMapper.toDomain(created);
   }
 
   async update(trainer: Trainer): Promise<void> {
@@ -20,6 +17,8 @@ export class PrismaTrainerRepository implements ITrainerRepository {
       data: {
         name: trainer.name,
         city: trainer.city,
+        password: trainer.password,
+        role: trainer.role,
       },
     });
   }
@@ -35,14 +34,8 @@ export class PrismaTrainerRepository implements ITrainerRepository {
   async findAll(): Promise<Trainer[]> {
     const trainersRaw = await prisma.trainer.findMany();
 
-    return trainersRaw.map(
-      (row: PrismaTrainer) =>
-        new Trainer({
-          id: row.id,
-          name: row.name,
-          email: row.email,
-          city: row.city,
-        }),
+    return trainersRaw.map((row: PrismaTrainer) =>
+      PrismaTrainerMapper.toDomain(row),
     );
   }
 
@@ -55,12 +48,7 @@ export class PrismaTrainerRepository implements ITrainerRepository {
       return null;
     }
 
-    return new Trainer({
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      city: row.city,
-    });
+    return PrismaTrainerMapper.toDomain(row);
   }
 
   async findById(id: string): Promise<Trainer | null> {
@@ -72,12 +60,7 @@ export class PrismaTrainerRepository implements ITrainerRepository {
       return null;
     }
 
-    return new Trainer({
-      id: row.id,
-      name: row.name,
-      email: row.email,
-      city: row.city,
-    });
+    return PrismaTrainerMapper.toDomain(row);
   }
 
   async searchByName(name: string): Promise<Trainer[]> {
@@ -90,14 +73,8 @@ export class PrismaTrainerRepository implements ITrainerRepository {
       },
     });
 
-    return trainersRaw.map(
-      (row: PrismaTrainer) =>
-        new Trainer({
-          id: row.id,
-          name: row.name,
-          email: row.email,
-          city: row.city,
-        }),
+    return trainersRaw.map((row: PrismaTrainer) =>
+      PrismaTrainerMapper.toDomain(row),
     );
   }
 }

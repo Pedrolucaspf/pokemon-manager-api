@@ -5,10 +5,11 @@ import {
 } from '@domain/gateways/pokemon-external-gateway';
 import { ServiceUnavailableError } from '@domain/errors/service-unavailable-error';
 import { BadResponseError } from '@domain/errors/bad-response-error';
+import { env } from '@infrastructure/config/env';
 
 // DTO Privado: Reflete exatamente a resposta feia/nativa da API externa
 interface PokeApiRawResponse {
-  sprites: { other: { 'official-artwork': { frontdefault: string | null } } };
+  sprites: { other: { 'official-artwork': { front_default: string | null } } };
   base_experience: number;
   height: number;
   weight: number;
@@ -16,12 +17,12 @@ interface PokeApiRawResponse {
 }
 
 export class PokeApiAxiosGateway implements PokemonExternalGateway {
-  private readonly baseUrl = 'https://pokeapi.co/api/v2/pokemon/';
+  private readonly baseUrl = env.POKEAPI_BASE_URL;
 
   async findByName(name: string): Promise<ExternalPokemonDetails | null> {
     try {
       const response = await axios.get<PokeApiRawResponse>(
-        `${this.baseUrl}/${encodeURIComponent(name.trim().toLowerCase())}/json/`,
+        `${this.baseUrl}/${encodeURIComponent(name.trim().toLowerCase())}`,
         {
           timeout: 3000, // Timeout estipulado em 3 segundos
         },
@@ -34,7 +35,7 @@ export class PokeApiAxiosGateway implements PokemonExternalGateway {
       // Camada Anti-Corrupção: Traduz os campos para a nomenclatura do nosso Domínio
       return {
         spriteUrl:
-          response.data.sprites.other['official-artwork'].frontdefault ?? '',
+          response.data.sprites.other['official-artwork'].front_default ?? '',
         base_experience: response.data.base_experience,
         height: response.data.height,
         weight: response.data.weight,
