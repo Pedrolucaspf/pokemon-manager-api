@@ -42,11 +42,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test:
-        [
-          'CMD-SHELL',
-          'pg_isready -U ${POSTGRES_USER:-manager} -d ${POSTGRES_DB:-manager_db}',
-        ]
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-manager} -d ${POSTGRES_DB:-manager_db}']
       interval: 5s
       timeout: 5s
       retries: 5
@@ -72,6 +68,15 @@ services:
     networks:
       - manager_network
 
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: pokemanager-db-test
+    environment:
+      POSTGRES_USER: poke_test
+      POSTGRES_PASSWORD: poke_secret_test
+      POSTGRES_DB: pokemanager_test
+    ports:
+      - '5433:5432'
 # Declarando a persistência de dados para o Banco e pgAdmin
 volumes:
   postgres_data:

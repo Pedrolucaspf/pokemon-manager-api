@@ -87,3 +87,7 @@ describe('Fluxo de Autenticação e Segurança de Borda (Integration)', () => {
     expect(blockedAttempt.status).toBe(429);
   });
 });
+
+afterAll(async () => {
+  await prisma.$disconnect();
+});

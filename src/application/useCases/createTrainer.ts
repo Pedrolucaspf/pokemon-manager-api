@@ -34,7 +34,7 @@ export class CreateTrainerUseCase {
       role: 'USER',
     });
 
-    await this.TrainerRepository.create(newTrainer);
-    return newTrainer;
+    const trainerFromDb = await this.TrainerRepository.create(newTrainer);
+    return trainerFromDb;
   }
 }

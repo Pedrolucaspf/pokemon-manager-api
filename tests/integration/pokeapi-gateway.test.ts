@@ -34,24 +34,32 @@ describe('Uso da PokéAPI - Teste Hermético com Nock (Integration)', () => {
   });
 
   it('deve retornar os dados de pokemon formatados (200 OK) simulando resposta do PokéAPI', async () => {
-    // Intercepta a chamada HTTP externa para o PokéAPI
-    nock(env.POKEAPI_BASE_URL).get('/noivern/').reply(200, {
-      spriteUrl:
-        'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/715.png',
-      base_experience: 187,
-      height: 15,
-      weight: 850,
-    });
+    // 1. Intercepta a URL exata (sem barra no final) e retorna o formato bruto da PokéAPI
+    nock(env.POKEAPI_BASE_URL)
+      .get('/noivern')
+      .reply(200, {
+        sprites: {
+          other: {
+            'official-artwork': {
+              front_default: 'https://githubusercontent.com',
+            },
+          },
+        },
+        base_experience: 187,
+        height: 15,
+        weight: 850,
+      });
 
+    // 2. Envia o parâmetro na query string (?search=noivern)
     const response = await request(app)
       .get('/api/v1/pokedex')
-      .send({ pokemonName: 'noivern' })
+      .query({ search: 'noivern' })
       .set('Authorization', `Bearer ${authToken}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.data).toMatchObject({
-      spriteUrl:
-        'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/715.png',
+    // 3. Verifica diretamente em response.body (onde o controller devolve o objeto)
+    expect(response.body).toMatchObject({
+      spriteUrl: 'https://githubusercontent.com',
       base_experience: 187,
       height: 15,
       weight: 850,
@@ -59,13 +67,17 @@ describe('Uso da PokéAPI - Teste Hermético com Nock (Integration)', () => {
   });
 
   it('deve retornar 404 Not Found quando a PokeAPI indicar Pokemon inexistente ({ erro: true })', async () => {
-    nock(env.POKEAPI_BASE_URL).get('/supermario/').reply(200, { erro: true });
+    nock(env.POKEAPI_BASE_URL).get('/supermario').reply(200, { erro: true });
 
     const response = await request(app)
-      .get('/api/v1/pokedex/')
-      .send({ pokemonName: 'supermario' })
+      .get('/api/v1/pokedex')
+      .query({ search: 'supermario' })
       .set('Authorization', `Bearer ${authToken}`);
 
     expect(response.status).toBe(404);
   });
+});
+
+afterAll(async () => {
+  await prisma.$disconnect();
 });

@@ -1,5 +1,6 @@
 // eslint-disable no-console
 import { env } from '../infrastructure/config/env';
+import { prisma } from '@infrastructure/database/prisma/client';
 import express, { Express } from 'express';
 import { setupSwagger } from '@main/config/swagger';
 import { routes } from '@infrastructure/http/routes';
@@ -52,15 +53,38 @@ setupSwagger(app);
 // Limita tentativas consecutivas de autenticação a no máximo 5 requisições por janela
 app.use('/api/v1/auth/sessions', authRateLimiter);
 app.use('/api/v1/auth/refresh-token', authRateLimiter);
+app.use('/api/v1/trainers/authenticate', authRateLimiter);
 
 app.use('/api/v1', routes);
 
 // 3. Middleware Global de Erros (OBRIGATORIAMENTE NO FINAL)
 app.use(errorHandler);
 
-app.listen(env.PORT, () => {
-  //console.log(`🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`);
-  //console.log(`📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`);
-});
+if (process.env.NODE_ENV !== 'test') {
+  const server = app.listen(env.PORT, () => {
+    //console.log(`🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`);
+    //console.log(`📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`);
+  });
+
+  // Função de encerramento gracioso
+  async function gracefulShutdown(signal: string): Promise<void> {
+    console.warn(`\n⚠️ Sinal ${signal} recebido. Encerrando servidor HTTP e conexões...`);
+
+    server.close(async () => {
+      await prisma.$disconnect();
+      console.warn('✅ Conexões encerradas com segurança. Processo finalizado.');
+      process.exit(0);
+    });
+
+    // Força encerramento após 10 segundos caso alguma conexão fique presa
+    setTimeout(() => {
+      console.error('❌ Tempo limite de encerramento excedido. Forçando saída.');
+      process.exit(1);
+    }, 10000);
+  }
+
+  process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+  process.on('SIGINT', () => gracefulShutdown('SIGINT'));
+}
 
 export { app };
