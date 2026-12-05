@@ -72,7 +72,7 @@ app.use('/api/v1', routes);
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
-  const server = app.listen(env.PORT, () => {
+  const server = app.listen(env.PORT, '0.0.0.0', () => {
     logger.info(`🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`);
     logger.info(`📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`);
   });
