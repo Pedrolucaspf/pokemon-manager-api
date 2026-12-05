@@ -3,6 +3,7 @@ import { ZodError } from 'zod';
 import { Prisma } from '../../../../generated/prisma/client';
 import { AppError } from '@domain/errors/app.error';
 import { PrismaErrorMapper } from '@infrastructure/database/prisma/prisma-error-mapper';
+import { logger } from '@infrastructure/observability/logger';
 
 export const errorHandler = (
   error: Error,
@@ -48,7 +49,7 @@ export const errorHandler = (
   }
 
   // 4. Erros Desconhecidos ou Críticos de Sistema (500 Internal Server Error)
-  console.error('💥 [Unhandled System Error]:', error);
+  logger.error('💥 [Unhandled System Error]:');
 
   return res.status(500).json({
     status: 'error',

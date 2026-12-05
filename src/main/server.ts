@@ -1,6 +1,8 @@
 // eslint-disable no-console
 import { env } from '../infrastructure/config/env';
 import { prisma } from '@infrastructure/database/prisma/client';
+import pinoHttp from 'pino-http';
+import { logger } from '@infrastructure/observability/logger';
 import express, { Express } from 'express';
 import { setupSwagger } from '@main/config/swagger';
 import { routes } from '@infrastructure/http/routes';
@@ -57,13 +59,22 @@ app.use('/api/v1/trainers/authenticate', authRateLimiter);
 
 app.use('/api/v1', routes);
 
+app.use(
+  pinoHttp({
+    logger,
+    autoLogging: {
+      ignore: (req) => req.url === '/health',
+    },
+  }),
+);
+
 // 3. Middleware Global de Erros (OBRIGATORIAMENTE NO FINAL)
 app.use(errorHandler);
 
 if (process.env.NODE_ENV !== 'test') {
   const server = app.listen(env.PORT, () => {
-    //console.log(`🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`);
-    //console.log(`📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`);
+    logger.info(`🚀 [server]: Servidor rodando em http://localhost:${env.PORT} (${env.NODE_ENV})`);
+    logger.info(`📖 [docs]: Swagger rodando em http://localhost:${env.PORT}/api/docs`);
   });
 
   // Função de encerramento gracioso
