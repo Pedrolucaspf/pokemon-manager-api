@@ -14,6 +14,7 @@ import { corsOptions } from '@infrastructure/http/config/cors-options';
 import { apiRateLimiter, authRateLimiter } from '@infrastructure/http/middlewares/rate-limiter';
 import { sanitizeRequest } from '@infrastructure/http/middlewares/sanitize-request';
 const app: Express = express();
+app.set('trust proxy', 1);
 
 /* -------------------------------------------------------------------------- */
 /* [PONTO 1] HEADERS DEFENSIVOS COM HELMET                                    */
@@ -31,7 +32,7 @@ app.use(
   pinoHttp({
     logger,
     autoLogging: {
-      ignore: (req) => req.url === '/health',
+      ignore: (req) => req.url === 'api/v1/health',
     },
   }),
 );
