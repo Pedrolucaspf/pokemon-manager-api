@@ -6,6 +6,7 @@ export const apiRateLimiter = rateLimit({
   max: 100, // Limite de 100 requisições por IP por janela
   standardHeaders: true, // Retorna headers 'RateLimit-*'
   legacyHeaders: false,
+  skip: (req) => req.originalUrl === '/api/v1/health',
   message: {
     status: 'error',
     message: 'Muitas requisições originadas deste IP. Tente novamente em 15 minutos.',
