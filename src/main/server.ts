@@ -27,6 +27,15 @@ app.use(helmet(helmetOptions));
 // Limita o consumo do navegador à whitelist permitida (FRONTEND_URL)
 app.use(cors(corsOptions));
 
+app.use(
+  pinoHttp({
+    logger,
+    autoLogging: {
+      ignore: (req) => req.url === '/health',
+    },
+  }),
+);
+
 /* -------------------------------------------------------------------------- */
 /* [PONTO 3] RATE LIMITING GLOBAL (ANTI-DOS)                                  */
 /* -------------------------------------------------------------------------- */
@@ -58,15 +67,6 @@ app.use('/api/v1/auth/refresh-token', authRateLimiter);
 app.use('/api/v1/trainers/authenticate', authRateLimiter);
 
 app.use('/api/v1', routes);
-
-app.use(
-  pinoHttp({
-    logger,
-    autoLogging: {
-      ignore: (req) => req.url === '/health',
-    },
-  }),
-);
 
 // 3. Middleware Global de Erros (OBRIGATORIAMENTE NO FINAL)
 app.use(errorHandler);
