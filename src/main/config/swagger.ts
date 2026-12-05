@@ -13,6 +13,13 @@ export const setupSwagger = (app: Express): void => {
 
   const swaggerDocument = JSON.parse(fs.readFileSync(swaggerFile, 'utf8'));
 
+  swaggerDocument.servers = [
+    {
+      url: '/api/v1',
+      description: 'Servidor atual',
+    },
+  ];
+
   app.use(
     '/api/docs',
     swaggerUi.serve,
